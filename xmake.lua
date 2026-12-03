@@ -1,0 +1,7 @@
+add_requires("libsdl3")
+target("my_engine")
+set_kind("binary")
+set_languages("c++23")
+add_files("src/**.cpp", "src/**.c")
+add_includedirs("include")
+add_packages("libsdl3")
