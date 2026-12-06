@@ -43,7 +43,6 @@ int GLAD_GL_ARB_ES2_compatibility = 0;
 int GLAD_GL_ARB_ES3_compatibility = 0;
 int GLAD_GL_ARB_blend_func_extended = 0;
 int GLAD_GL_ARB_buffer_storage = 0;
-int GLAD_GL_ARB_clip_control = 0;
 int GLAD_GL_ARB_color_buffer_float = 0;
 int GLAD_GL_ARB_copy_buffer = 0;
 int GLAD_GL_ARB_debug_output = 0;
@@ -89,7 +88,6 @@ int GLAD_GL_EXT_draw_range_elements = 0;
 int GLAD_GL_EXT_framebuffer_blit = 0;
 int GLAD_GL_EXT_framebuffer_multisample = 0;
 int GLAD_GL_EXT_framebuffer_object = 0;
-int GLAD_GL_EXT_framebuffer_sRGB = 0;
 int GLAD_GL_EXT_gpu_shader4 = 0;
 int GLAD_GL_EXT_multi_draw_arrays = 0;
 int GLAD_GL_EXT_point_parameters = 0;
@@ -120,7 +118,6 @@ int GLAD_GL_SGIS_point_parameters = 0;
 int GLAD_GL_ANGLE_instanced_arrays = 0;
 int GLAD_GL_APPLE_sync = 0;
 int GLAD_GL_EXT_buffer_storage = 0;
-int GLAD_GL_EXT_clip_control = 0;
 int GLAD_GL_EXT_disjoint_timer_query = 0;
 int GLAD_GL_EXT_draw_buffers = 0;
 int GLAD_GL_EXT_instanced_arrays = 0;
@@ -223,7 +220,6 @@ PFNGLCLEARSTENCILPROC glad_glClearStencil = NULL;
 PFNGLCLIENTACTIVETEXTUREARBPROC glad_glClientActiveTextureARB = NULL;
 PFNGLCLIENTATTRIBDEFAULTEXTPROC glad_glClientAttribDefaultEXT = NULL;
 PFNGLCLIENTWAITSYNCPROC glad_glClientWaitSync = NULL;
-PFNGLCLIPCONTROLPROC glad_glClipControl = NULL;
 PFNGLCLIPPLANEFOESPROC glad_glClipPlanefOES = NULL;
 PFNGLCOLORMASKPROC glad_glColorMask = NULL;
 PFNGLCOLORMASKINDEXEDEXTPROC glad_glColorMaskIndexedEXT = NULL;
@@ -1165,7 +1161,6 @@ PFNGLBINDVERTEXARRAYOESPROC glad_glBindVertexArrayOES = NULL;
 PFNGLBLITFRAMEBUFFERNVPROC glad_glBlitFramebufferNV = NULL;
 PFNGLBUFFERSTORAGEEXTPROC glad_glBufferStorageEXT = NULL;
 PFNGLCLIENTWAITSYNCAPPLEPROC glad_glClientWaitSyncAPPLE = NULL;
-PFNGLCLIPCONTROLEXTPROC glad_glClipControlEXT = NULL;
 PFNGLCOPYBUFFERSUBDATANVPROC glad_glCopyBufferSubDataNV = NULL;
 PFNGLCREATESHADERPROGRAMVEXTPROC glad_glCreateShaderProgramvEXT = NULL;
 PFNGLDEBUGMESSAGECALLBACKKHRPROC glad_glDebugMessageCallbackKHR = NULL;
@@ -1905,10 +1900,6 @@ static void glad_gl_load_GL_ARB_blend_func_extended( GLADuserptrloadfunc load, v
 static void glad_gl_load_GL_ARB_buffer_storage( GLADuserptrloadfunc load, void* userptr) {
     if(!GLAD_GL_ARB_buffer_storage) return;
     glad_glBufferStorage = (PFNGLBUFFERSTORAGEPROC) load(userptr, "glBufferStorage");
-}
-static void glad_gl_load_GL_ARB_clip_control( GLADuserptrloadfunc load, void* userptr) {
-    if(!GLAD_GL_ARB_clip_control) return;
-    glad_glClipControl = (PFNGLCLIPCONTROLPROC) load(userptr, "glClipControl");
 }
 static void glad_gl_load_GL_ARB_color_buffer_float( GLADuserptrloadfunc load, void* userptr) {
     if(!GLAD_GL_ARB_color_buffer_float) return;
@@ -2966,10 +2957,6 @@ static void glad_gl_load_GL_EXT_buffer_storage( GLADuserptrloadfunc load, void* 
     if(!GLAD_GL_EXT_buffer_storage) return;
     glad_glBufferStorageEXT = (PFNGLBUFFERSTORAGEEXTPROC) load(userptr, "glBufferStorageEXT");
 }
-static void glad_gl_load_GL_EXT_clip_control( GLADuserptrloadfunc load, void* userptr) {
-    if(!GLAD_GL_EXT_clip_control) return;
-    glad_glClipControlEXT = (PFNGLCLIPCONTROLEXTPROC) load(userptr, "glClipControlEXT");
-}
 static void glad_gl_load_GL_EXT_disjoint_timer_query( GLADuserptrloadfunc load, void* userptr) {
     if(!GLAD_GL_EXT_disjoint_timer_query) return;
     glad_glBeginQueryEXT = (PFNGLBEGINQUERYEXTPROC) load(userptr, "glBeginQueryEXT");
@@ -3188,8 +3175,6 @@ static void glad_gl_resolve_aliases(void) {
     if (glad_glClearDepthfOES == NULL && glad_glClearDepthf != NULL) glad_glClearDepthfOES = (PFNGLCLEARDEPTHFOESPROC)glad_glClearDepthf;
     if (glad_glClientWaitSync == NULL && glad_glClientWaitSyncAPPLE != NULL) glad_glClientWaitSync = (PFNGLCLIENTWAITSYNCPROC)glad_glClientWaitSyncAPPLE;
     if (glad_glClientWaitSyncAPPLE == NULL && glad_glClientWaitSync != NULL) glad_glClientWaitSyncAPPLE = (PFNGLCLIENTWAITSYNCAPPLEPROC)glad_glClientWaitSync;
-    if (glad_glClipControl == NULL && glad_glClipControlEXT != NULL) glad_glClipControl = (PFNGLCLIPCONTROLPROC)glad_glClipControlEXT;
-    if (glad_glClipControlEXT == NULL && glad_glClipControl != NULL) glad_glClipControlEXT = (PFNGLCLIPCONTROLEXTPROC)glad_glClipControl;
     if (glad_glColorMaski == NULL && glad_glColorMaskIndexedEXT != NULL) glad_glColorMaski = (PFNGLCOLORMASKIPROC)glad_glColorMaskIndexedEXT;
     if (glad_glColorMaskIndexedEXT == NULL && glad_glColorMaski != NULL) glad_glColorMaskIndexedEXT = (PFNGLCOLORMASKINDEXEDEXTPROC)glad_glColorMaski;
     if (glad_glCompileShader == NULL && glad_glCompileShaderARB != NULL) glad_glCompileShader = (PFNGLCOMPILESHADERPROC)glad_glCompileShaderARB;
@@ -4042,7 +4027,6 @@ static int glad_gl_find_extensions_gl(void) {
     GLAD_GL_ARB_ES3_compatibility = glad_gl_has_extension(exts, exts_i, "GL_ARB_ES3_compatibility");
     GLAD_GL_ARB_blend_func_extended = glad_gl_has_extension(exts, exts_i, "GL_ARB_blend_func_extended");
     GLAD_GL_ARB_buffer_storage = glad_gl_has_extension(exts, exts_i, "GL_ARB_buffer_storage");
-    GLAD_GL_ARB_clip_control = glad_gl_has_extension(exts, exts_i, "GL_ARB_clip_control");
     GLAD_GL_ARB_color_buffer_float = glad_gl_has_extension(exts, exts_i, "GL_ARB_color_buffer_float");
     GLAD_GL_ARB_copy_buffer = glad_gl_has_extension(exts, exts_i, "GL_ARB_copy_buffer");
     GLAD_GL_ARB_debug_output = glad_gl_has_extension(exts, exts_i, "GL_ARB_debug_output");
@@ -4088,7 +4072,6 @@ static int glad_gl_find_extensions_gl(void) {
     GLAD_GL_EXT_framebuffer_blit = glad_gl_has_extension(exts, exts_i, "GL_EXT_framebuffer_blit");
     GLAD_GL_EXT_framebuffer_multisample = glad_gl_has_extension(exts, exts_i, "GL_EXT_framebuffer_multisample");
     GLAD_GL_EXT_framebuffer_object = glad_gl_has_extension(exts, exts_i, "GL_EXT_framebuffer_object");
-    GLAD_GL_EXT_framebuffer_sRGB = glad_gl_has_extension(exts, exts_i, "GL_EXT_framebuffer_sRGB");
     GLAD_GL_EXT_gpu_shader4 = glad_gl_has_extension(exts, exts_i, "GL_EXT_gpu_shader4");
     GLAD_GL_EXT_multi_draw_arrays = glad_gl_has_extension(exts, exts_i, "GL_EXT_multi_draw_arrays");
     GLAD_GL_EXT_point_parameters = glad_gl_has_extension(exts, exts_i, "GL_EXT_point_parameters");
@@ -4189,7 +4172,6 @@ int gladLoadGLUserPtr( GLADuserptrloadfunc load, void *userptr) {
     glad_gl_load_GL_ARB_ES2_compatibility(load, userptr);
     glad_gl_load_GL_ARB_blend_func_extended(load, userptr);
     glad_gl_load_GL_ARB_buffer_storage(load, userptr);
-    glad_gl_load_GL_ARB_clip_control(load, userptr);
     glad_gl_load_GL_ARB_color_buffer_float(load, userptr);
     glad_gl_load_GL_ARB_copy_buffer(load, userptr);
     glad_gl_load_GL_ARB_debug_output(load, userptr);
@@ -4288,7 +4270,6 @@ static int glad_gl_find_extensions_gles2(void) {
     GLAD_GL_ANGLE_instanced_arrays = glad_gl_has_extension(exts, exts_i, "GL_ANGLE_instanced_arrays");
     GLAD_GL_APPLE_sync = glad_gl_has_extension(exts, exts_i, "GL_APPLE_sync");
     GLAD_GL_EXT_buffer_storage = glad_gl_has_extension(exts, exts_i, "GL_EXT_buffer_storage");
-    GLAD_GL_EXT_clip_control = glad_gl_has_extension(exts, exts_i, "GL_EXT_clip_control");
     GLAD_GL_EXT_disjoint_timer_query = glad_gl_has_extension(exts, exts_i, "GL_EXT_disjoint_timer_query");
     GLAD_GL_EXT_draw_buffers = glad_gl_has_extension(exts, exts_i, "GL_EXT_draw_buffers");
     GLAD_GL_EXT_instanced_arrays = glad_gl_has_extension(exts, exts_i, "GL_EXT_instanced_arrays");
@@ -4361,7 +4342,6 @@ int gladLoadGLES2UserPtr( GLADuserptrloadfunc load, void *userptr) {
     glad_gl_load_GL_ANGLE_instanced_arrays(load, userptr);
     glad_gl_load_GL_APPLE_sync(load, userptr);
     glad_gl_load_GL_EXT_buffer_storage(load, userptr);
-    glad_gl_load_GL_EXT_clip_control(load, userptr);
     glad_gl_load_GL_EXT_disjoint_timer_query(load, userptr);
     glad_gl_load_GL_EXT_draw_buffers(load, userptr);
     glad_gl_load_GL_EXT_instanced_arrays(load, userptr);

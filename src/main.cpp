@@ -1,40 +1,87 @@
+// Some useful stuff for testing & debugging code.
+// #define FORCE_OGL
+// #define PRINT_GPU_NAME
+// #define PRINT_FRAMERATE
+// #define PRINT_ASPECT_RATIO
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "glad/gl.h"
 import shader_loader;
+import types;
 import std;
 using namespace std;
+float deltaTime;
+float totalRuntime = 0;
+uint64_t frequency;
+uint64_t lastTime;
+uint64_t currentTime;
+SDL_Window *window = nullptr;
+bool gles = true;
+int width, height;
+float aspectRatio;
+void createWindow() {
+	window = SDL_CreateWindow("DigiBrix", 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+}
+void updateSize() {
+	SDL_GetWindowSizeInPixels(window, &width, &height); // Get window size.
+	glViewport(0, 0, width, height); // Update viewport to match window size.
+	aspectRatio = (float)width / (float)height;
+	#ifdef PRINT_ASPECT_RATIO
+	cout << "Aspect ratio: " << aspectRatio << endl;
+	#endif
+}
 int main() {
 	if (!SDL_Init(SDL_INIT_VIDEO)) {
-		SDL_Log("Failed initializing SDL3!");
-		SDL_Log("Reason: %s", SDL_GetError());
+		cerr << "Failed initializing SDL3!" << endl;
+		cerr << "Reason: " << SDL_GetError() << endl;
 		return 1; // *skull emoji*
 	}
+	frequency = SDL_GetPerformanceFrequency();
+	lastTime = SDL_GetPerformanceCounter();
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); // Potemer's favorite word is here.
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0); // Potemer's favorite word is here.
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1); // Double-buffering, prevents tears when rendering next frame on top of old one.
 	SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1); // Request sRGB framebuffer.
-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // Request 24-bit framebuffer.
-	SDL_Window *window = SDL_CreateWindow("DigiBrix", 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // Request 24-bit Z-buffer.
+	#ifndef FORCE_OGL
+	createWindow();
+	#endif
 	if (!window) {
-		SDL_Log("Failed creating window!");
-		SDL_Log("Reason: %s", SDL_GetError());
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+		createWindow();
+		gles = false;
+	}
+	if (!window) {
+		cerr << "Failed creating window!" << endl;
+		cerr << "Reason: " << SDL_GetError() << endl;
 		SDL_Quit();
 		return 1; // *skull emoji* (slowed + reverb)
 	}
 	SDL_GLContext context = SDL_GL_CreateContext(window);
 	if (!context) {
-		SDL_Log("Failed creating OpenGL context!");
-		SDL_Log("Reason: %s", SDL_GetError());
+		cerr << "Failed creating OpenGL context!" << endl;
+		cerr << "Reason: " << SDL_GetError() << endl;
 		SDL_DestroyWindow(window);
 		SDL_Quit();
 		return 1; // *skull emoji* (bass boosted)
 	}
-	SDL_GL_SetSwapInterval(1); // Make the monitor adapt to the GPU, not the GPU adapt to the monitor.
-	gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress);
-	glEnable(GL_FRAMEBUFFER_SRGB); // Auto-convert linear to sRGB.
-	glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); // Make NDC Z go from -1 to 1 to 0 to 1.
+	SDL_GL_SetSwapInterval(-1); // If the framerate is above the refresh rate of the monitor, bring it down, if it is below, let it be.
+	if (gles) {
+		gladLoadGLES2((GLADloadfunc)SDL_GL_GetProcAddress);
+	} else {
+		gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress);
+	}
+	#ifdef PRINT_GPU_NAME
+	cout << glGetString(GL_RENDERER) << endl;
+	cout << glGetString(GL_VERSION) << endl;
+	#endif
+	if (!gles) {
+		glEnable(GL_FRAMEBUFFER_SRGB); // Auto-convert linear to sRGB. Will crash the program on GLES for some reason.
+	}
 	glEnable(GL_DEPTH_TEST); // Enable Z-buffer.
 	glDepthFunc(GL_LESS); // Discard fragments less or equal to the current depth.
 	glClearDepthf(1.0f); // Clear buffer by setting all bits to 1.
@@ -43,22 +90,51 @@ int main() {
 	glFrontFace(GL_CCW); // Use CCW normals as forward-facing normal.
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Clear framebuffer with black.
 	bool running = true;
-	GLuint vao;
-	glGenVertexArrays(1, &vao); // Empty test VAO.
-	glBindVertexArray(vao);
+	Vector3 vertices[6] = {
+		Vector3::create(-0.5f, -0.5f, 0.0f),
+		Vector3::xAxis,
+		Vector3::create(0.5f, -0.5f, 0.0f),
+		Vector3::yAxis,
+		Vector3::create(0.0f, 0.5f, 0.0f),
+		Vector3::zAxis
+	};
+	GLuint VAO, VBO;
+	glGenVertexArrays(1, &VAO);
+	glGenBuffers(1, &VBO);
+	glBindVertexArray(VAO);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vector3) * 2, (const void*)0);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vector3) * 2, (const void*)(sizeof(Vector3)));
+	glEnableVertexAttribArray(1);
+	glBindVertexArray(0);
+	updateSize();
 	while (running) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				running = false; // Quit the main loop.
 			}
+			if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+				updateSize();
+			}
 		}
+		currentTime = SDL_GetPerformanceCounter();
+		deltaTime = (float)((double)(currentTime - lastTime) / frequency);
+		lastTime = currentTime;
+		totalRuntime += deltaTime;
+		#ifdef PRINT_FRAMERATE
+		cout << "Framerate: " << 1.0f / deltaTime << endl;
+		#endif
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear framebuffer & Z-buffer.
-		glUseProgram(loadProgram("test"));
-		glBindVertexArray(vao);
+		useProgram("triangle");
+		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3); // Draw our lovely triangle <3
+		glBindVertexArray(0);
 		SDL_GL_SwapWindow(window); // Swap buffers.
 	}
+	destroyAllPrograms();
 	SDL_GL_DestroyContext(context);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
