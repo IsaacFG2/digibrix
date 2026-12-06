@@ -1,3 +1,5 @@
+#version 300 es
+precision highp float;
 in vec3 color;
 out vec4 FragColor;
 void main() {

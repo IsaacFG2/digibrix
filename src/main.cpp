@@ -7,7 +7,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include "glad/gl.h"
+#include "glad/gl.hpp"
 import shader_manager;
 import types;
 import std;
@@ -133,12 +133,13 @@ int main() {
 		glBindVertexArray(VAO);
 		glUniform1f(getUniformPointer("runtime"), totalRuntime);
 		glUniform1f(getUniformPointer("aspectRatio"), aspectRatio);
-		glUniform3f(getUniformPointer("triangleOffset"), 0.0f, 0.0f, -1.0f);
+		glUniform3f(getUniformPointer("triangleOffset"), 0.0f, 0.0f, -1.5f);
 		glDrawArrays(GL_TRIANGLES, 0, 3); // Draw our lovely triangle <3
 		glBindVertexArray(0);
 		SDL_GL_SwapWindow(window); // Swap buffers.
 	}
 	destroyAllPrograms();
+	glDeleteVertexArrays(1, &VAO);
 	SDL_GL_DestroyContext(context);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
