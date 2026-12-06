@@ -1,7 +1,7 @@
 module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
-export module shader_loader;
+export module shader_manager;
 import std;
 using namespace std;
 vector<GLchar> shaderSource;
@@ -9,8 +9,13 @@ GLchar *infoLog = nullptr;
 GLint success;
 GLint logLength = 0;
 unordered_map<string, GLuint> programCache;
+unordered_map<GLuint, unordered_map<string, GLint>> pointerCache;
 string shaderPath;
-export GLuint currentProgram;
+GLuint currentProgram;
+constexpr GLchar helperFunctions[] = {
+	#embed "helpers.glsl"
+	, '\n' // Safety newline.
+};
 GLuint compileShader(GLuint type) {
 	GLuint shader = glCreateShader(type);
 	const GLchar *sourcePointer = shaderSource.data();
@@ -58,7 +63,8 @@ GLuint loadProgram(string programName) {
 			exit(1);
 		}
 		shaderSource.assign(16777217, 0);
-		SDL_ReadIO(vertexShaderFile, shaderSource.data(), 16777216);
+		copy_n(helperFunctions, sizeof(helperFunctions), shaderSource.begin());
+		SDL_ReadIO(vertexShaderFile, shaderSource.data() + sizeof(helperFunctions), 16777216);
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
 		shaderPath = "shaders/" + programName + ".frag";
 		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
@@ -67,7 +73,8 @@ GLuint loadProgram(string programName) {
 			exit(1);
 		}
 		shaderSource.assign(16777217, 0);
-		SDL_ReadIO(fragmentShaderFile, shaderSource.data(), 16777216);
+		copy_n(helperFunctions, sizeof(helperFunctions), shaderSource.begin());
+		SDL_ReadIO(fragmentShaderFile, shaderSource.data() + sizeof(helperFunctions), 16777216);
 		GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER);
 		GLuint program = createShaderProgram(vertexShader, fragmentShader, programName);
 		programCache[programName] = program;
@@ -80,7 +87,13 @@ export void useProgram(string programName) {
 	glGetIntegerv(GL_CURRENT_PROGRAM, (GLint*)&currentProgram);
 }
 export GLint getUniformPointer(string pointerName) {
-	return glGetUniformLocation(currentProgram, pointerName.c_str());
+	if (pointerCache[currentProgram][pointerName]) {
+		return pointerCache[currentProgram][pointerName];
+	} else {
+		GLint pointer = glGetUniformLocation(currentProgram, pointerName.c_str());
+		pointerCache[currentProgram][pointerName] = pointer;
+		return pointer;
+	}
 }
 export void destroyAllPrograms() {
 	for (const auto& [_, program] : programCache) {

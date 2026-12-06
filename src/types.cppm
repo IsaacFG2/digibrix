@@ -8,11 +8,9 @@ export struct Vector3 {
 	static const Vector3 xAxis;
 	static const Vector3 yAxis;
 	static const Vector3 zAxis;
-	static Vector3 create(float x, float y, float z) {
-		return {x, y, z};
-	}
-	static Vector3 fromScalar(float value) {
-		return {value, value, value};
+	Vector3(float x, float y, float z) : X(x), Y(y), Z(z) {}
+	static const Vector3 fromScalar(float value) {
+		return Vector3{value, value, value};
 	}
 };
 const Vector3 Vector3::zero = {0.0f, 0.0f, 0.0f};

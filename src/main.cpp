@@ -1,5 +1,6 @@
 // Some useful stuff for testing & debugging code.
 // #define FORCE_OGL
+// #define FORCE_GLES
 // #define PRINT_GPU_NAME
 // #define PRINT_FRAMERATE
 // #define PRINT_ASPECT_RATIO
@@ -7,7 +8,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "glad/gl.h"
-import shader_loader;
+import shader_manager;
 import types;
 import std;
 using namespace std;
@@ -20,8 +21,10 @@ SDL_Window *window = nullptr;
 bool gles = true;
 int width, height;
 float aspectRatio;
+SDL_Event event;
+bool running = true;
 void createWindow() {
-	window = SDL_CreateWindow("DigiBrix", 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	window = SDL_CreateWindow(nullptr, 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 }
 void updateSize() {
 	SDL_GetWindowSizeInPixels(window, &width, &height); // Get window size.
@@ -48,6 +51,7 @@ int main() {
 	#ifndef FORCE_OGL
 	createWindow();
 	#endif
+	#ifndef FORCE_GLES
 	if (!window) {
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -55,6 +59,7 @@ int main() {
 		createWindow();
 		gles = false;
 	}
+	#endif
 	if (!window) {
 		cerr << "Failed creating window!" << endl;
 		cerr << "Reason: " << SDL_GetError() << endl;
@@ -79,23 +84,21 @@ int main() {
 	cout << glGetString(GL_RENDERER) << endl;
 	cout << glGetString(GL_VERSION) << endl;
 	#endif
-	if (!gles) {
-		glEnable(GL_FRAMEBUFFER_SRGB); // Auto-convert linear to sRGB. Will crash the program on GLES for some reason.
-	}
+	glEnable(GL_FRAMEBUFFER_SRGB); // Auto-convert linear RGB to sRGB.
 	glEnable(GL_DEPTH_TEST); // Enable Z-buffer.
 	glDepthFunc(GL_LESS); // Discard fragments less or equal to the current depth.
 	glClearDepthf(1.0f); // Clear buffer by setting all bits to 1.
-	glEnable(GL_CULL_FACE); // Cull faces not visible to player.
+	// glEnable(GL_CULL_FACE); // Cull faces not visible to player.
 	glCullFace(GL_BACK); // Cull only back-facing faces.
 	glFrontFace(GL_CCW); // Use CCW normals as forward-facing normal.
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Clear framebuffer with black.
-	bool running = true;
+	glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); // Make it so Z in NDC goes from 0 to 1.
 	Vector3 vertices[6] = {
-		Vector3::create(-0.5f, -0.5f, 0.0f),
+		Vector3{-0.5f, -0.5f, 0.0f},
 		Vector3::xAxis,
-		Vector3::create(0.5f, -0.5f, 0.0f),
+		Vector3{0.5f, -0.5f, 0.0f},
 		Vector3::yAxis,
-		Vector3::create(0.0f, 0.5f, 0.0f),
+		Vector3{0.0f, 0.5f, 0.0f},
 		Vector3::zAxis
 	};
 	GLuint VAO, VBO;
@@ -109,9 +112,7 @@ int main() {
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vector3) * 2, (const void*)(sizeof(Vector3)));
 	glEnableVertexAttribArray(1);
 	glBindVertexArray(0);
-	updateSize();
 	while (running) {
-		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				running = false; // Quit the main loop.
@@ -130,6 +131,9 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear framebuffer & Z-buffer.
 		useProgram("triangle");
 		glBindVertexArray(VAO);
+		glUniform1f(getUniformPointer("runtime"), totalRuntime);
+		glUniform1f(getUniformPointer("aspectRatio"), aspectRatio);
+		glUniform3f(getUniformPointer("triangleOffset"), 0.0f, 0.0f, -1.0f);
 		glDrawArrays(GL_TRIANGLES, 0, 3); // Draw our lovely triangle <3
 		glBindVertexArray(0);
 		SDL_GL_SwapWindow(window); // Swap buffers.
