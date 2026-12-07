@@ -129,7 +129,7 @@ int main() {
 		cout << "Framerate: " << 1.0f / deltaTime << endl;
 		#endif
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear framebuffer & Z-buffer.
-		useProgram("triangle");
+		useProgram("triangle", "triangle");
 		glBindVertexArray(VAO);
 		glUniform1f(getUniformPointer("runtime"), totalRuntime);
 		glUniform1f(getUniformPointer("aspectRatio"), aspectRatio);

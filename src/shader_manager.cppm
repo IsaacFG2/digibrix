@@ -8,7 +8,7 @@ vector<GLchar> shaderSource;
 GLchar *infoLog = nullptr;
 GLint success;
 GLint logLength = 0;
-unordered_map<string, GLuint> programCache;
+unordered_map<string, unordered_map<string, GLuint>> programCache;
 unordered_map<GLuint, unordered_map<string, GLint>> pointerCache;
 string shaderPath;
 GLuint currentProgram;
@@ -48,11 +48,11 @@ GLuint createShaderProgram(GLuint vertexShader, GLuint fragmentShader, string pr
 	glDeleteShader(fragmentShader);
 	return program;
 }
-GLuint loadProgram(string programName) {
-	if (programCache[programName]) {
-		return programCache[programName];
+GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
+	if (programCache[vertexShaderName][fragmentShaderName]) {
+		return programCache[vertexShaderName][fragmentShaderName];
 	} else {
-		shaderPath = "shaders/" + programName + ".vert";
+		shaderPath = "shaders/" + vertexShaderName + ".vert";
 		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
 		if (!vertexShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
@@ -61,7 +61,7 @@ GLuint loadProgram(string programName) {
 		shaderSource.assign(16777217, 0);
 		SDL_ReadIO(vertexShaderFile, shaderSource.data(), 16777216);
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
-		shaderPath = "shaders/" + programName + ".frag";
+		shaderPath = "shaders/" + fragmentShaderName + ".frag";
 		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
 		if (!fragmentShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
@@ -70,14 +70,14 @@ GLuint loadProgram(string programName) {
 		shaderSource.assign(16777217, 0);
 		SDL_ReadIO(fragmentShaderFile, shaderSource.data(), 16777216);
 		GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER);
-		GLuint program = createShaderProgram(vertexShader, fragmentShader, programName);
-		programCache[programName] = program;
+		GLuint program = createShaderProgram(vertexShader, fragmentShader, vertexShaderName + " + " + fragmentShaderName);
+		programCache[vertexShaderName][fragmentShaderName] = program;
 		shaderSource.clear();
 		return program; // Finally!
 	}
 }
-export void useProgram(string programName) {
-	glUseProgram(loadProgram(programName));
+export void useProgram(string vertexShaderName, string fragmentShaderName) {
+	glUseProgram(loadProgram(vertexShaderName, fragmentShaderName));
 	glGetIntegerv(GL_CURRENT_PROGRAM, (GLint*)&currentProgram);
 }
 export GLint getUniformPointer(string pointerName) {
@@ -90,7 +90,9 @@ export GLint getUniformPointer(string pointerName) {
 	}
 }
 export void destroyAllPrograms() {
-	for (const auto& [_, program] : programCache) {
-		glDeleteProgram(program);
+	for (const auto& [_, variationCache] : programCache) {
+		for (const auto& [_, program] : variationCache) {
+			glDeleteProgram(program);
+		}
 	}
 }
