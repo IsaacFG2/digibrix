@@ -7,7 +7,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include "glad/gl.hpp"
+#include "glad/gl.h"
 import shader_manager;
 import types;
 import std;

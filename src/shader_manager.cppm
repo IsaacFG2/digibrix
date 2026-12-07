@@ -1,10 +1,10 @@
 module;
-#include "glad/gl.hpp"
+#include "glad/gl.h"
 #include <SDL3/SDL.h>
-#include "vera/ops/fs.hpp"
 export module shader_manager;
 import std;
 using namespace std;
+vector<GLchar> shaderSource;
 GLchar *infoLog = nullptr;
 GLint success;
 GLint logLength = 0;
@@ -13,10 +13,8 @@ unordered_map<GLuint, unordered_map<string, GLint>> pointerCache;
 string shaderPath;
 GLuint currentProgram;
 GLuint compileShader(GLuint type) {
-	shaderPath = filesystem::path(shaderPath).make_preferred().string();
 	GLuint shader = glCreateShader(type);
-	string source = vera::loadGlslFrom(shaderPath);
-	const GLchar *sourcePointer = source.c_str();
+	const GLchar *sourcePointer = shaderSource.data();
 	glShaderSource(shader, 1, &sourcePointer, nullptr);
 	glCompileShader(shader);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
@@ -55,11 +53,26 @@ GLuint loadProgram(string programName) {
 		return programCache[programName];
 	} else {
 		shaderPath = "shaders/" + programName + ".vert";
+		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
+		if (!vertexShaderFile) {
+			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
+			exit(1);
+		}
+		shaderSource.assign(16777217, 0);
+		SDL_ReadIO(vertexShaderFile, shaderSource.data(), 16777216);
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
 		shaderPath = "shaders/" + programName + ".frag";
+		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
+		if (!fragmentShaderFile) {
+			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
+			exit(1);
+		}
+		shaderSource.assign(16777217, 0);
+		SDL_ReadIO(fragmentShaderFile, shaderSource.data(), 16777216);
 		GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER);
 		GLuint program = createShaderProgram(vertexShader, fragmentShader, programName);
 		programCache[programName] = program;
+		shaderSource.clear();
 		return program; // Finally!
 	}
 }
