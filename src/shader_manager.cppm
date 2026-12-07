@@ -4,24 +4,24 @@ module;
 export module shader_manager;
 import std;
 using namespace std;
-vector<GLchar> shaderSource;
-GLchar *infoLog = nullptr;
+constexpr GLint sourceLength = 16 * 1024 * 1024;
+GLchar shaderSource[sourceLength];
+constexpr GLchar *sourcePointer = &shaderSource[0];
+constexpr GLint logLength = 16 * 1024 * 1024;
+GLchar infoLog[logLength];
+constexpr GLchar *logPointer = &infoLog[0];
 GLint success;
-GLint logLength = 0;
 unordered_map<string, unordered_map<string, GLuint>> programCache;
 unordered_map<GLuint, unordered_map<string, GLint>> pointerCache;
 string shaderPath;
 GLuint currentProgram;
 GLuint compileShader(GLuint type) {
 	GLuint shader = glCreateShader(type);
-	const GLchar *sourcePointer = shaderSource.data();
-	glShaderSource(shader, 1, &sourcePointer, nullptr);
+	glShaderSource(shader, 1, &sourcePointer, &sourceLength);
 	glCompileShader(shader);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 	if (!success) {
-		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLength);
-		infoLog = new GLchar[logLength];
-		glGetShaderInfoLog(shader, logLength, nullptr, infoLog);
+		glGetShaderInfoLog(shader, logLength, nullptr, logPointer);
 		cerr << "Failed compiling shader " << shaderPath << "!" << endl;
 		cerr << infoLog << endl;
 		exit(1);
@@ -35,9 +35,7 @@ GLuint createShaderProgram(GLuint vertexShader, GLuint fragmentShader, string pr
 	glLinkProgram(program);
 	glGetProgramiv(program, GL_LINK_STATUS, &success);
 	if (!success) {
-		glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
-		infoLog = new GLchar[logLength];
-		glGetProgramInfoLog(program, logLength, nullptr, infoLog);
+		glGetProgramInfoLog(program, logLength, nullptr, logPointer);
 		cerr << "Failed linking shader " << programName << "!" << endl;
 		cerr << infoLog << endl;
 		exit(1);
@@ -58,8 +56,8 @@ GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);
 		}
-		shaderSource.assign(16777217, 0);
-		SDL_ReadIO(vertexShaderFile, shaderSource.data(), 16777216);
+		memset(sourcePointer, 10, sourceLength);
+		SDL_ReadIO(vertexShaderFile, shaderSource, sourceLength);
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
 		shaderPath = "shaders/" + fragmentShaderName + ".frag";
 		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
@@ -67,12 +65,11 @@ GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);
 		}
-		shaderSource.assign(16777217, 0);
-		SDL_ReadIO(fragmentShaderFile, shaderSource.data(), 16777216);
+		memset(sourcePointer, 10, sourceLength);
+		SDL_ReadIO(fragmentShaderFile, shaderSource, sourceLength);
 		GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER);
 		GLuint program = createShaderProgram(vertexShader, fragmentShader, vertexShaderName + " + " + fragmentShaderName);
 		programCache[vertexShaderName][fragmentShaderName] = program;
-		shaderSource.clear();
 		return program; // Finally!
 	}
 }
