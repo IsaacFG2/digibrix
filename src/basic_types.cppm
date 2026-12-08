@@ -1,4 +1,4 @@
-export module types;
+export module basic_types;
 import std;
 using namespace std;
 export struct Vector3 {
@@ -18,3 +18,7 @@ const Vector3 Vector3::one = {1.0f, 1.0f, 1.0f};
 const Vector3 Vector3::xAxis = {1.0f, 0.0f, 0.0f};
 const Vector3 Vector3::yAxis = {0.0f, 1.0f, 0.0f};
 const Vector3 Vector3::zAxis = {0.0f, 0.0f, 1.0f};
+export struct MeshVertex {
+	Vector3 position;
+	Vector3 barycentric;
+};

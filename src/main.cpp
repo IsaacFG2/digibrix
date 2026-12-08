@@ -9,7 +9,7 @@
 #include <SDL3/SDL_main.h>
 #include "glad/gl.h"
 import shader_manager;
-import types;
+import basic_types;
 import std;
 using namespace std;
 float deltaTime;
@@ -93,7 +93,7 @@ int main() {
 	glFrontFace(GL_CCW); // Use CCW normals as forward-facing normal.
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Clear framebuffer with black.
 	glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); // Make it so Z in NDC goes from 0 to 1.
-	Vector3 vertices[6] = {
+	MeshVertex vertices[3] = {
 		Vector3{-0.5f, -0.5f, 0.0f},
 		Vector3::xAxis,
 		Vector3{0.5f, -0.5f, 0.0f},
