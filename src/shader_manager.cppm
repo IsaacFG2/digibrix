@@ -3,7 +3,6 @@ module;
 #include <SDL3/SDL.h>
 #define STB_INCLUDE_IMPLEMENTATION
 #define STB_INCLUDE_LINE_GLSL
-#define STB_INCLUDE_NO_C_COMMENT_PROCESSING
 #include "stb/stb_include.h"
 export module shader_manager;
 import std;
@@ -74,7 +73,7 @@ GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
 		return programCache[vertexShaderName][fragmentShaderName];
 	} else {
 		shaderPath = "shaders/" + vertexShaderName + ".vert";
-		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "r");
+		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
 		if (!vertexShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);
@@ -95,7 +94,7 @@ GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
 		preprocessShader();
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
 		shaderPath = "shaders/" + fragmentShaderName + ".frag";
-		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "r");
+		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
 		if (!fragmentShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);

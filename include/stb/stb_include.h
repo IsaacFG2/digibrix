@@ -225,6 +225,7 @@ static int stb_include_find_includes(char *text, include_info **plist)
                }
                if (*s) s += 2;
             }
+            ++s;
          } else
             ++s;
       }
