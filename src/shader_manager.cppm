@@ -1,11 +1,13 @@
 module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
-#include "simplecpp.h"
+#define STB_INCLUDE_IMPLEMENTATION
+#define STB_INCLUDE_LINE_GLSL
+#define STB_INCLUDE_NO_C_COMMENT_PROCESSING
+#include "stb/stb_include.h"
 export module shader_manager;
 import std;
 using namespace std;
-using namespace simplecpp;
 Sint64 shaderSize;
 string shaderSource;
 GLint logLength;
@@ -55,19 +57,16 @@ GLuint createShaderProgram(GLuint vertexShader, GLuint fragmentShader, string pr
 	glDeleteShader(fragmentShader);
 	return program;
 }
-const string shaderHeader = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArray;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp isampler3D;\nprecision highp isamplerCube;\nprecision highp isampler2DArray;\nprecision highp usampler2D;\nprecision highp usampler3D;\nprecision highp usamplerCube;\nprecision highp usampler2DArray;\n#line 1\n";
+const string shaderHeader = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArray;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp isampler3D;\nprecision highp isamplerCube;\nprecision highp isampler2DArray;\nprecision highp usampler2D;\nprecision highp usampler3D;\nprecision highp usamplerCube;\nprecision highp usampler2DArray;\n#line 1 0\n";
 void preprocessShader() {
-	vector<string> files;
-	DUI directives;
-	OutputList errors;
-	directives.includePaths.emplace_back("shaders/include");
-	istringstream sourceStream(shaderSource);
-	TokenList inputTokens(sourceStream, files, shaderPath, directives, &errors);
-	TokenList outputTokens(files);
-	FileDataCache cache;
-	preprocess(outputTokens, inputTokens, files, cache, directives, &errors);
-	shaderSource = outputTokens.stringify();
-	cleanup(cache);
+	char error[256]{};
+	char *processedShader = stb_include_string(shaderSource.c_str(), nullptr, "shaders/include", shaderPath.c_str(), error);
+	if (!processedShader) {
+		cerr << error << endl;
+		exit(1);
+	}
+	shaderSource = processedShader;
+	stb_include_free(processedShader);
 	shaderSource = shaderHeader + shaderSource;
 }
 GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
