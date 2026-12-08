@@ -1,13 +1,13 @@
 module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
-#include <climits>
+#include "simplecpp.h"
 export module shader_manager;
 import std;
 using namespace std;
-GLint sourceLength;
-GLchar *shaderSource = nullptr;
-Sint64 fileSize;
+using namespace simplecpp;
+Sint64 shaderSize;
+string shaderSource;
 GLint logLength;
 GLchar *infoLog = nullptr;
 GLint success;
@@ -17,7 +17,8 @@ string shaderPath;
 GLuint currentProgram;
 GLuint compileShader(GLuint type) {
 	GLuint shader = glCreateShader(type);
-	glShaderSource(shader, 1, &shaderSource, &sourceLength);
+	const GLchar *sourcePointer = shaderSource.c_str();
+	glShaderSource(shader, 1, &sourcePointer, nullptr);
 	glCompileShader(shader);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 	if (!success) {
@@ -54,56 +55,69 @@ GLuint createShaderProgram(GLuint vertexShader, GLuint fragmentShader, string pr
 	glDeleteShader(fragmentShader);
 	return program;
 }
+const string shaderHeader = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArray;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp isampler3D;\nprecision highp isamplerCube;\nprecision highp isampler2DArray;\nprecision highp usampler2D;\nprecision highp usampler3D;\nprecision highp usamplerCube;\nprecision highp usampler2DArray;\n#line 1\n";
+void preprocessShader() {
+	vector<string> files;
+	DUI directives;
+	OutputList errors;
+	directives.includePaths.emplace_back("shaders/include");
+	istringstream sourceStream(shaderSource);
+	TokenList inputTokens(sourceStream, files, shaderPath, directives, &errors);
+	TokenList outputTokens(files);
+	FileDataCache cache;
+	preprocess(outputTokens, inputTokens, files, cache, directives, &errors);
+	shaderSource = outputTokens.stringify();
+	cleanup(cache);
+	shaderSource = shaderHeader + shaderSource;
+}
 GLuint loadProgram(string vertexShaderName, string fragmentShaderName) {
 	if (programCache[vertexShaderName].contains(fragmentShaderName)) {
 		return programCache[vertexShaderName][fragmentShaderName];
 	} else {
 		shaderPath = "shaders/" + vertexShaderName + ".vert";
-		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
+		SDL_IOStream *vertexShaderFile = SDL_IOFromFile(shaderPath.c_str(), "r");
 		if (!vertexShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);
 		}
-		fileSize = SDL_GetIOSize(vertexShaderFile);
-		if (fileSize < 0 || fileSize > INT_MAX) {
+		shaderSize = SDL_GetIOSize(vertexShaderFile);
+		if (shaderSize < 0) {
 			SDL_CloseIO(vertexShaderFile);
 			cerr << "Invalid shader size: " << shaderPath << endl;
 			exit(1);
 		}
-		sourceLength = static_cast<GLint>(fileSize);
-		shaderSource = new GLchar[sourceLength];
-		if (SDL_ReadIO(vertexShaderFile, shaderSource, sourceLength) != static_cast<size_t>(sourceLength)) {
+		shaderSource.resize(static_cast<size_t>(shaderSize));
+		if (SDL_ReadIO(vertexShaderFile, shaderSource.data(), static_cast<size_t>(shaderSize)) != static_cast<size_t>(shaderSize)) {
 			SDL_CloseIO(vertexShaderFile);
-			delete[] shaderSource;
 			cerr << "Failed reading shader: " << shaderPath << endl;
 			exit(1);
 		}
 		SDL_CloseIO(vertexShaderFile);
+		preprocessShader();
 		GLuint vertexShader = compileShader(GL_VERTEX_SHADER);
-		delete[] shaderSource;
 		shaderPath = "shaders/" + fragmentShaderName + ".frag";
-		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "rb");
+		SDL_IOStream *fragmentShaderFile = SDL_IOFromFile(shaderPath.c_str(), "r");
 		if (!fragmentShaderFile) {
 			cerr << "Shader " << shaderPath << " is potentially missing!" << endl;
 			exit(1);
 		}
-		fileSize = SDL_GetIOSize(fragmentShaderFile);
-		if (fileSize < 0 || fileSize > INT_MAX) {
+		shaderSize = SDL_GetIOSize(fragmentShaderFile);
+		if (shaderSize < 0) {
 			SDL_CloseIO(fragmentShaderFile);
 			cerr << "Invalid shader size: " << shaderPath << endl;
 			exit(1);
 		}
-		sourceLength = static_cast<GLint>(fileSize);
-		shaderSource = new GLchar[sourceLength];
-		if (SDL_ReadIO(fragmentShaderFile, shaderSource, sourceLength) != static_cast<size_t>(sourceLength)) {
+		shaderSource.resize(static_cast<size_t>(shaderSize));
+		if (SDL_ReadIO(fragmentShaderFile, shaderSource.data(), static_cast<size_t>(shaderSize)) != static_cast<size_t>(shaderSize)) {
 			SDL_CloseIO(fragmentShaderFile);
-			delete[] shaderSource;
 			cerr << "Failed reading shader: " << shaderPath << endl;
 			exit(1);
 		}
 		SDL_CloseIO(fragmentShaderFile);
+		preprocessShader();
 		GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER);
-		delete[] shaderSource;
+		shaderSource.resize(0);
+		shaderPath.resize(0);
 		GLuint program = createShaderProgram(vertexShader, fragmentShader, vertexShaderName + " + " + fragmentShaderName);
 		programCache[vertexShaderName][fragmentShaderName] = program;
 		return program; // Finally!
