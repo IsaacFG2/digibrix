@@ -7,7 +7,11 @@ add_files("src/**.c", "src/**.cpp", "src/**.cppm")
 if is_mode("release") then
 	set_optimize("fastest")
 	set_fpmodels("fast")
-	add_vectorexts("all")
+	if is_arch("x86_64") then
+		add_vectorexts("avx") --Baseline for modern CPUs.
+	elseif is_arch("arm64", "aarch64") then
+		add_vectorexts("neon") --Technically mandatory for 64-bit ARM64 CPUs, but i will keep it, just in case.
+	end
 end
 before_build(function (target)
 	os.rm(path.join(target:targetdir(), "shaders"))

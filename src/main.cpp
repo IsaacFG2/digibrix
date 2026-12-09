@@ -135,10 +135,11 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear framebuffer & Z-buffer.
 		useProgram("triangle", "triangle");
 		glBindVertexArray(VAO);
-		glUniform1f(getUniformPointer("aspectRatio"), aspectRatio);
-		glUniform3f(getUniformPointer("cameraPosition"), 0.0f, 0.0f, 1.5f);
-		glUniform2f(getUniformPointer("fieldOfView"), 70.0f, 70.0f);
-		glUniform1i(getUniformPointer("horizontalFit"), 1);
+		floatUniform("aspectRatio", aspectRatio);
+		vector3Uniform("cameraPosition", Vector3{0.0f, 0.0f, 0.5f});
+		vector3Uniform("meshPosition", Vector3{0.0f, 0.0f, -1.0f});
+		vector2Uniform("fieldOfView", Vector2{70.0f, 70.0f});
+		booleanUniform("horizontalFit", true);
 		glDrawArrays(GL_TRIANGLES, 0, 3); // Draw our lovely triangle <3
 		glBindVertexArray(0);
 		SDL_GL_SwapWindow(window); // Swap buffers.

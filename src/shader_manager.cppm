@@ -2,6 +2,7 @@ module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
 #include "stb/stb_include.h"
+import basic_types;
 export module shader_manager;
 import std;
 using namespace std;
@@ -123,7 +124,7 @@ export void useProgram(string vertexShaderName, string fragmentShaderName) {
 	currentProgram = loadProgram(vertexShaderName, fragmentShaderName);
 	glUseProgram(currentProgram);
 }
-export GLint getUniformPointer(string pointerName) {
+GLint getUniformPointer(string pointerName) {
 	if (!currentProgram) return -1; // Return null pointer if no program is currently in use.
 	if (pointerCache[currentProgram].contains(pointerName)) {
 		return pointerCache[currentProgram][pointerName];
@@ -143,4 +144,22 @@ export void destroyAllPrograms() {
 	}
 	programCache.clear();
 	pointerCache.clear();
+}
+export void integerUniform(string uniform, int value) {
+	glUniform1i(getUniformPointer(uniform), value);
+}
+export void unsignedIntegerUniform(string uniform, unsigned int value) {
+	glUniform1ui(getUniformPointer(uniform), value);
+}
+export void booleanUniform(string uniform, bool value) {
+	glUniform1i(getUniformPointer(uniform), static_cast<int>(value));
+}
+export void floatUniform(string uniform, float value) {
+	glUniform1f(getUniformPointer(uniform), value);
+}
+export void vector3Uniform(string uniform, Vector3 value) {
+	glUniform3f(getUniformPointer(uniform), value.X, value.Y, value.Z);
+}
+export void vector2Uniform(string uniform, Vector2 value) {
+	glUniform2f(getUniformPointer(uniform), value.X, value.Y);
 }
