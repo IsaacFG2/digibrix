@@ -13,7 +13,6 @@ import basic_types;
 import std;
 using namespace std;
 float deltaTime;
-float totalRuntime = 0;
 uint64_t frequency;
 uint64_t lastTime;
 uint64_t currentTime;
@@ -88,7 +87,7 @@ int main() {
 	glEnable(GL_DEPTH_TEST); // Enable Z-buffer.
 	glDepthFunc(GL_LESS); // Discard fragments less or equal to the current depth.
 	glClearDepthf(1.0f); // Clear buffer by setting all bits to 1.
-	// glEnable(GL_CULL_FACE); // Cull faces not visible to player.
+	glEnable(GL_CULL_FACE); // Cull faces not visible to player.
 	glCullFace(GL_BACK); // Cull only back-facing faces.
 	glFrontFace(GL_CCW); // Use CCW normals as forward-facing normal.
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Clear framebuffer with black.
@@ -124,16 +123,16 @@ int main() {
 		currentTime = SDL_GetPerformanceCounter();
 		deltaTime = (float)((double)(currentTime - lastTime) / frequency);
 		lastTime = currentTime;
-		totalRuntime += deltaTime;
 		#ifdef PRINT_FRAMERATE
 		cout << "Framerate: " << 1.0f / deltaTime << endl;
 		#endif
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear framebuffer & Z-buffer.
 		useProgram("triangle", "triangle");
 		glBindVertexArray(VAO);
-		glUniform1f(getUniformPointer("runtime"), totalRuntime);
 		glUniform1f(getUniformPointer("aspectRatio"), aspectRatio);
-		glUniform3f(getUniformPointer("triangleOffset"), 0.0f, 0.0f, -1.5f);
+		glUniform3f(getUniformPointer("cameraPosition"), 0.0f, 0.0f, 1.5f);
+		glUniform2f(getUniformPointer("fieldOfView"), 70.0f, 70.0f);
+		glUniform1i(getUniformPointer("horizontalFit"), 1);
 		glDrawArrays(GL_TRIANGLES, 0, 3); // Draw our lovely triangle <3
 		glBindVertexArray(0);
 		SDL_GL_SwapWindow(window); // Swap buffers.
