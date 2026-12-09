@@ -1,8 +1,6 @@
 module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
-#define STB_INCLUDE_IMPLEMENTATION
-#define STB_INCLUDE_LINE_GLSL
 #include "stb/stb_include.h"
 export module shader_manager;
 import std;
