@@ -2,9 +2,9 @@ module;
 #include "glad/gl.h"
 #include <SDL3/SDL.h>
 #include "stb/stb_include.h"
-import basic_types;
 export module shader_manager;
 import std;
+import basic_types;
 using namespace std;
 Sint64 shaderSize;
 string shaderSource;

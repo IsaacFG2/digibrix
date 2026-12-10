@@ -1,14 +1,8 @@
+module;
+#include "digibrix/float_sign.h"
 export module basic_types;
 import std;
 using namespace std;
-float sign(float x) {
-	uint32_t bits = bit_cast<uint32_t>(x);
-	uint32_t notZero = bits & 0x7FFFFFFFu;
-	uint32_t isNegative = bits & 0x80000000u;
-	uint32_t mask = -(notZero && true);
-	uint32_t result = (isNegative | 0x3F800000u) & mask;
-	return bit_cast<float>(result);
-}
 export template<typename Derived>
 struct BaseVector {
 	Derived Unit() const {
@@ -258,9 +252,3 @@ const Vector2 Vector2::zero = {0.0f, 0.0f};
 const Vector2 Vector2::one = {1.0f, 1.0f};
 const Vector2 Vector2::xAxis = {1.0f, 0.0f};
 const Vector2 Vector2::yAxis = {0.0f, 1.0f};
-export struct MeshVertex {
-	Vector3 position;
-	Vector3 normal;
-	Vector2 textureCoordinates;
-	MeshVertex(Vector3 POS, Vector3 NORM, Vector2 UV) : position(POS), normal(NORM.Unit()), textureCoordinates(UV) {}
-};
