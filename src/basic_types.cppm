@@ -261,6 +261,6 @@ const Vector2 Vector2::yAxis = {0.0f, 1.0f};
 export struct MeshVertex {
 	Vector3 position;
 	Vector3 normal;
-	// Vector2 textureCoordinates;
-	// MeshVertex(Vector3 POS, Vector3 NORM, Vector2 UV) : position(POS), normal(NORM.Unit()), textureCoordinates(UV) {}
+	Vector2 textureCoordinates;
+	MeshVertex(Vector3 POS, Vector3 NORM, Vector2 UV) : position(POS), normal(NORM.Unit()), textureCoordinates(UV) {}
 };
