@@ -1,17 +1,17 @@
 name: "Build & Lint"
 
-"on":
-	pull_request:
-		branches: [ main ]
-	push:
-		branches: [ main ]
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
 
 jobs:
-	build-and-lint:
-		runs-on: ubuntu-latest
-		steps:
-			- uses: actions/checkout@v4
-			- uses: xmake-io/github-action-setup-xmake@v1
-			- run: xmake f -y
-			- run: xmake check clang.tidy
-			- run: xmake
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xmake-io/github-action-setup-xmake@v1
+      - run: xmake f -y
+      - run: xmake check clang.tidy
+      - run: xmake
