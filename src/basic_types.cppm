@@ -1,8 +1,10 @@
 module;
-#include "digibrix/float_sign.h"
 export module basic_types;
 import std;
 using namespace std;
+float sign(float x) {
+	return static_cast<float>((x > 0.0f) - (x < 0.0f));
+}
 export template<typename Derived>
 struct BaseVector {
 	Derived Unit() const {
