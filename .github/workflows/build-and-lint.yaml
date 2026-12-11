@@ -12,6 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: xmake-io/github-action-setup-xmake@v1
-      - run: xmake f -y
+      - run: xmake f -c -y -m release --toolchain=clang
       - run: xmake
       - run: xmake check clang.tidy
