@@ -1,10 +1,12 @@
 module;
+#define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
 export module mesh_manager;
 import std;
 import basic_types;
 using namespace std;
 using namespace tinyobj;
+const ObjReaderConfig meshConfig;
 export struct MeshVertex {
 	Vector3 position;
 	Vector3 normal;

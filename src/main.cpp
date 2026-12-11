@@ -23,7 +23,7 @@ float aspectRatio;
 SDL_Event event;
 bool running = true;
 void createWindow() {
-	window = SDL_CreateWindow(nullptr, 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	window = SDL_CreateWindow("Digibrix", 999999999, 999999999, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 }
 void updateSize() {
 	SDL_GetWindowSizeInPixels(window, &width, &height); // Get window size.
@@ -44,9 +44,8 @@ int main() {
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0); // Potemer's favorite word is here.
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1); // Double-buffering, prevents tears when rendering next frame on top of old one.
-	SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1); // Request sRGB-capable framebuffer.
-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32); // Request 32-bit Z-buffer.
+	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1); // Double-buffering, prevents tears that appear when you try rendering the next frame on top of old one.
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // Request 24-bit Z-buffer.
 	#ifndef FORCE_OGL
 	createWindow();
 	#endif
@@ -83,13 +82,6 @@ int main() {
 	cout << glGetString(GL_RENDERER) << endl;
 	cout << glGetString(GL_VERSION) << endl;
 	#endif
-	int zBufferBitDepth;
-	SDL_GL_GetAttribute(SDL_GL_DEPTH_SIZE, &zBufferBitDepth);
-	if (zBufferBitDepth != 32) {
-		cerr << "Failed getting 32-bit Z-buffer!" << endl;
-		exit(1); // *skull emoji* (sped up)
-	}
-	glEnable(GL_FRAMEBUFFER_SRGB); // Auto-convert linear RGB to sRGB.
 	glEnable(GL_DEPTH_TEST); // Enable Z-buffer.
 	glDepthFunc(GL_LESS); // Discard fragments less or equal to the current depth.
 	glClearDepthf(1.0f); // Clear buffer by setting all bits to 1.
@@ -97,7 +89,6 @@ int main() {
 	glCullFace(GL_BACK); // Cull only back-facing faces.
 	glFrontFace(GL_CCW); // Use CCW normals as forward-facing normal.
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Clear framebuffer with black.
-	glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); // Make it so Z in NDC goes from 0 to 1.
 	Vector3 vertices[6] = {
 		Vector3{-0.5f, -0.5f, 0.0f},
 		Vector3::xAxis,
