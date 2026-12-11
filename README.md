@@ -10,8 +10,8 @@ Digibrix is a work-in-progress, self-hostable, cross-platform game engine heavil
 - [Third-Party Libraries](#third-party-libraries)
 
 ## Prerequisites
-- [Xmake](https://xmake.io/)
-- A C++23 compatible compiler like GCC or Clang.
+- [Xmake 3.1.2](https://xmake.io/)
+- A C++23 compatible compiler like **Clang** (preferred), GCC or MSVC.
 
 ## Building the Project
 ```bash

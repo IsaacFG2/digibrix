@@ -1,4 +1,4 @@
-// stb_include.h - v0.3 - parse and process #include directives - public domain
+// stb_include.h - v0.3 - parse and process #include directives - public domain - modified by Digibrix
 //
 //          SECURITY CONCERNS
 //
@@ -22,17 +22,6 @@
 //         #inject
 // then it will be replaced with the contents of the string 'inject' passed to the API.
 //
-// Options:
-//
-//      Define STB_INCLUDE_LINE_GLSL to get GLSL-style #line directives
-//      which use numbers instead of filenames.
-//
-//      Define STB_INCLUDE_LINE_NONE to disable output of #line directives.
-//
-//      Define STB_INCLUDE_MALLOC, STB_INCLUDE_REALLOC, STB_INCLUDE_FREE to avoid using malloc,realloc,free
-//
-//      Define STB_INCLUDE_NO_C_COMMENT_PROCESSING to disable comment processing.
-//
 // Comments:
 //
 //      Comments are only handled in a simple way to allow commenting out include/inject:
@@ -40,11 +29,8 @@
 //      #include "foo.h"                  <- included
 //      // #include "foo.h"               <- not included
 //      /* #include "foo.h" */            <- not included
-//      /* foo */   #include "foo.h"      <- NOT INCLUDED!
-//      #include /* foo */ "foo.h"        <- NOT INCLUDED!
-//
-//      This processing can be disabled entirely by defining STB_INCLUDE_NO_C_COMMENT_PROCESSING
-//      before the implementation, which causes the first 3 cases to be included.
+//      /* foo */   #include "foo.h"      <- not included
+//      #include /* foo */ "foo.h"        <- not included
 //
 // Standard libraries:
 //
@@ -89,11 +75,18 @@ void stb_include_free(char *p);
 
 #ifdef STB_INCLUDE_IMPLEMENTATION
 
-#ifndef STB_INCLUDE_MALLOC
-#define STB_INCLUDE_MALLOC(sz)           malloc(sz)
-#define STB_INCLUDE_REALLOC(p,newsz)     realloc(p,newsz)
-#define STB_INCLUDE_FREE(p)              free(p)
-#endif
+#undef STB_INCLUDE_LINE_GLSL
+#define STB_INCLUDE_LINE_GLSL
+#undef STB_INCLUDE_LINE_NONE
+#undef STB_INCLUDE_NO_C_COMMENT_PROCESSING
+
+#undef STB_INCLUDE_MALLOC
+#undef STB_INCLUDE_REALLOC
+#undef STB_INCLUDE_FREE
+
+#define STB_INCLUDE_MALLOC(sz) malloc(sz)
+#define STB_INCLUDE_REALLOC(p, newsz) realloc(p, newsz)
+#define STB_INCLUDE_FREE(p) free(p)
 
 #ifdef __cplusplus
 #define STBINCDEF extern "C"

@@ -10,9 +10,11 @@ vec3 viewToScreen(vec3 position) {
 	position.xy /= SCREEN_SIZE;
 	position.xy /= position.z;
 	position.z /= RENDER_DISTANCE;
+	position.z = position.z * 2.0 - 1.0;
 	return position;
 }
 vec3 screenToView(vec3 position) {
+	position.z = position.z * 0.5 + 0.5;
 	position.z *= RENDER_DISTANCE;
 	position.xy *= position.z;
 	position.xy *= SCREEN_SIZE;
