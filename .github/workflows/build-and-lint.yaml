@@ -6,7 +6,7 @@ on:
 	push:
 		branches: [ main ]
 
-job:
+jobs:
 	build-and-lint:
 		runs-on: ubuntu-latest
 		steps:
