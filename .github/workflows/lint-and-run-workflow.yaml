@@ -17,6 +17,8 @@ jobs:
       - uses: raven-actions/actionlint@v2
 
   run-workflow:
+    needs: lint-workflow
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/workflows/build-and-lint.yaml
