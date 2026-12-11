@@ -17,5 +17,6 @@ jobs:
       - uses: raven-actions/actionlint@v2
 
   run-workflow:
+    runs-on: ubuntu-latest
     steps:
       - uses: ./.github/workflows/build-and-lint.yaml
