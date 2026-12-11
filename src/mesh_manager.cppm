@@ -1,4 +1,5 @@
 module;
+#define TINYOBJLOADER_IMPLEMENTATION
 #include "tiny_obj_loader.h"
 export module mesh_manager;
 import std;

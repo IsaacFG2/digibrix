@@ -1,0 +1,21 @@
+name: "Lint & Run Workflow"
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: raven-actions/actionlint@v2
+
+  run-workflow:
+    steps:
+      - uses: ./.github/workflows/build-and-lint.yaml
