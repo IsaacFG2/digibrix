@@ -13,5 +13,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: xmake-io/github-action-setup-xmake@v1
       - run: xmake f -y
-      - run: xmake check clang.tidy
       - run: xmake
+      - run: xmake check clang.tidy
