@@ -1,13 +1,10 @@
 name: "Build & Lint"
 
-permissions:
-  contents: read
-
-jobs:
+runs:
   using: "composite"
   steps:
     - uses: xmake-io/github-action-setup-xmake@v1
-      shell: bash
+    - shell: bash
       run: |
         xmake f -c -y -m release --toolchain=clang
         xmake
