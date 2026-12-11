@@ -1,17 +1,14 @@
 name: "Build & Lint"
 
-on:
-  workflow_call:
-
 permissions:
   contents: read
 
 jobs:
-  build-and-lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: xmake-io/github-action-setup-xmake@v1
-      - run: xmake f -c -y -m release --toolchain=clang
-      - run: xmake
-      - run: xmake check clang.tidy
+  using: "composite"
+  steps:
+    - uses: xmake-io/github-action-setup-xmake@v1
+      shell: bash
+      run: |
+        xmake f -c -y -m release --toolchain=clang
+        xmake
+        xmake check clang.tidy
