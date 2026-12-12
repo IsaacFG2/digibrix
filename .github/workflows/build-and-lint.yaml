@@ -24,6 +24,7 @@ jobs:
           package-cache: true
           build-cache: true
           build-cache-key: ${{ matrix.arch }}-${{ matrix.plat }}-${{ matrix.mode }}
+          package-cache-key: ${{ matrix.arch }}-${{ matrix.plat }}-${{ matrix.mode }}
           project-path: ${{ github.workspace }}
       - run: xmake f -c -y -p ${{ matrix.plat }} -a ${{ matrix.arch }} -m ${{ matrix.mode }} --toolchain=clang
       - run: xmake
