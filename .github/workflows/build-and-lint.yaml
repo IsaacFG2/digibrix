@@ -21,7 +21,6 @@ jobs:
       - uses: xmake-io/github-action-setup-xmake@v1
         with:
           xmake-version: "3.1.3"
-          actions-cache-folder: ".xmake-cache"
           package-cache: true
           build-cache: true
           build-cache-key: ${{ matrix.arch }}-${{ matrix.plat }}-${{ matrix.mode }}
