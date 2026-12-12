@@ -9,12 +9,12 @@ on:
 
 jobs:
   build-and-lint:
-    strartegy:
+    strategy:
       matrix:
         include:
-          plat: [ linux ]
-          arch: [ x86_64 ]
-          mode: [ release ]
+          - plat: linux
+            arch: x86_64
+            mode: release
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
