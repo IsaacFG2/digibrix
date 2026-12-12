@@ -1,4 +1,4 @@
-set_xmakever("3.1.2")
+set_xmakever("3.1.3")
 rule("compiler.default")
 on_load(function (target)
 	import("core.project.config")
